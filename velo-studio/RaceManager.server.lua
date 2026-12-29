@@ -9,6 +9,16 @@ local TOTAL_LAPS = 3
 local FALL_Y = -20 -- batas ketinggian jatuh (mis. permukaan air)
 local REWARD_COINS = 250
 
+-- Konfigurasi Developer / Testing
+local DEFAULT_INFINITE_STAMINA = true
+local ADMIN_USER_IDS = {
+	-- Tambahkan UserId admin/developer di sini, contoh: [12345678] = true,
+}
+
+local function isAuthorizedDev(player)
+	return RunService:IsStudio() or ADMIN_USER_IDS[player.UserId] == true
+end
+
 -- Buat RemoteEvent otomatis jika belum ada
 local raceEvent = ReplicatedStorage:FindFirstChild("RaceEvent")
 if not raceEvent then
@@ -82,6 +92,7 @@ Players.PlayerAdded:Connect(function(player)
 	lapValue.Value = 1
 	lapValue.Parent = leaderstats
 
+	player:SetAttribute("InfiniteStamina", DEFAULT_INFINITE_STAMINA)
 	resetState(player, nil)
 
 	player.CharacterAdded:Connect(function(character)
@@ -234,5 +245,34 @@ RunService.Heartbeat:Connect(function()
 		if root and root.Position.Y < FALL_Y and state.lastCFrame then
 			respawnPlayer(player, state.lastCFrame)
 		end
+	end
+end)
+
+-- Validasi aksi dari panel Dev / Tes (hanya di Roblox Studio atau ADMIN_USER_IDS)
+raceEvent.OnServerEvent:Connect(function(player, kind, payload)
+	if kind ~= "DevAction" or typeof(payload) ~= "table" then
+		return
+	end
+	if not isAuthorizedDev(player) then
+		return
+	end
+
+	local action = payload.action
+	local state = playerStates[player]
+
+	if action == "SetInfiniteStamina" and typeof(payload.value) == "boolean" then
+		player:SetAttribute("InfiniteStamina", payload.value)
+	elseif action == "SetMaxSpeed" and typeof(payload.value) == "number" then
+		local clamped = math.clamp(payload.value, 30, 140)
+		player:SetAttribute("DevMaxSpeed", clamped)
+	elseif action == "RespawnCheckpoint" and state and state.lastCFrame then
+		respawnPlayer(player, state.lastCFrame)
+	elseif action == "ResetRace" and state then
+		resetState(player, state.lastCFrame)
+		local ls = player:FindFirstChild("leaderstats")
+		if ls and ls:FindFirstChild("Lap") then
+			ls.Lap.Value = 1
+		end
+		syncClient(player)
 	end
 end)

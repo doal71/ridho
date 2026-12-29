@@ -193,8 +193,14 @@ local function attachBike(seat)
 	alignOrientation.CFrame = CFrame.Angles(0, yaw, 0)
 	alignOrientation.Parent = seat
 
-	screenGui.Enabled = true
+	screenGui.Enabled = player:GetAttribute("ShowHUD") ~= false
 end
+
+player:GetAttributeChangedSignal("ShowHUD"):Connect(function()
+	if activeSeat then
+		screenGui.Enabled = player:GetAttribute("ShowHUD") ~= false
+	end
+end)
 
 local function checkSlipstream(seat, flatForward)
 	local origin = seat.Position
@@ -242,7 +248,8 @@ RunService.Heartbeat:Connect(function(dt)
 	local steer = activeSeat.SteerFloat
 
 	-- Cek boost (Shift kiri) dengan dukungan Infinite Stamina
-	local hasInfiniteStamina = INFINITE_STAMINA or player:GetAttribute("InfiniteStamina") == true
+	local infiniteAttr = player:GetAttribute("InfiniteStamina")
+	local hasInfiniteStamina = if infiniteAttr ~= nil then infiniteAttr == true else INFINITE_STAMINA
 	local wantsBoost = not UserInputService:GetFocusedTextBox()
 		and UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
 		and throttle > 0
@@ -259,8 +266,14 @@ RunService.Heartbeat:Connect(function(dt)
 	local baseForward = (CFrame.Angles(0, yaw, 0)).LookVector
 	isDrafting = currentSpeed > DRAFT_MIN_SPEED and checkSlipstream(activeSeat, baseForward)
 
-	-- Hitung kecepatan maksimum efektif
-	local maxSpeed = MAX_SPEED
+	-- Hitung kecepatan maksimum efektif (mendukung pengaturan uji dari server/Studio)
+	local baseMaxSpeed = player:GetAttribute("DevMaxSpeed")
+	if typeof(baseMaxSpeed) ~= "number" then
+		baseMaxSpeed = MAX_SPEED
+	else
+		baseMaxSpeed = math.clamp(baseMaxSpeed, 30, 140)
+	end
+	local maxSpeed = baseMaxSpeed
 		+ (isBoosting and BOOST_BONUS or 0)
 		+ (isDrafting and SLIPSTREAM_BONUS or 0)
 
@@ -282,13 +295,22 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 	end
 
-	-- Kemudi responsif terhadap kecepatan
+	-- Kemudi responsif terhadap kecepatan & sensitivitas menu
+	local turnSens = player:GetAttribute("TurnSensitivity")
+	if typeof(turnSens) ~= "number" then
+		turnSens = 1.0
+	else
+		turnSens = math.clamp(turnSens, 0.5, 1.5)
+	end
 	local speedFactor = math.clamp(math.abs(currentSpeed) / 18, 0.2, 1)
 	local directionSign = currentSpeed >= -0.1 and 1 or -1
-	yaw -= steer * TURN_SPEED * speedFactor * directionSign * dt
+	yaw -= steer * (TURN_SPEED * turnSens) * speedFactor * directionSign * dt
 
 	-- Efek miring (lean) halus saat belok
-	local targetLean = -steer * MAX_LEAN * math.clamp(math.abs(currentSpeed) / MAX_SPEED, 0, 1)
+	local leanEnabled = player:GetAttribute("BikeLeanEnabled") ~= false
+	local targetLean = leanEnabled
+		and (-steer * MAX_LEAN * math.clamp(math.abs(currentSpeed) / baseMaxSpeed, 0, 1))
+		or 0
 	currentLean += (targetLean - currentLean) * math.min(1, dt * 10)
 
 	-- Raycast ke tanah agar sepeda mengikuti kemiringan tanjakan/turunan

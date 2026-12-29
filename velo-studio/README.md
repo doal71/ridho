@@ -1,6 +1,6 @@
 # Velo Studio (Luau)
 
-Script Roblox Studio untuk game balapan sepeda.
+Script Roblox Studio resmi untuk game balapan sepeda (tanpa `loadstring`, `HttpGet`, atau library executor eksternal).
 
 ## Penempatan di Roblox Studio Explorer
 
@@ -8,14 +8,21 @@ Script Roblox Studio untuk game balapan sepeda.
 | --- | --- | --- |
 | `RaceManager.server.lua` | `ServerScriptService` | `Script` |
 | `BikeController.client.lua` | `StarterPlayer > StarterPlayerScripts` | `LocalScript` |
+| `SettingsPanel.client.lua` | `StarterPlayer > StarterPlayerScripts` | `LocalScript` |
 
 ## Setup di `Workspace`
 
 1. Buat model sepeda dengan `VehicleSeat` bernama **`BikeSeat`** (atau beri attribute `IsBicycle = true`). Weld seluruh rangka sepeda ke `BikeSeat` dengan `Anchored = false`.
 2. Buat folder **`Checkpoints`** berisi `Part` garis checkpoint (`Anchored = true`, `CanCollide = false`, `Transparency = 0.7`) dengan nama angka berurutan: `1`, `2`, `3`, dst.
 
-## Konfigurasi Stamina
+## Menu Pengaturan & Dev / Tes (`SettingsPanel.client.lua`)
 
-Di `BikeController.client.lua`:
-- `INFINITE_STAMINA = true` mengaktifkan stamina penuh terus untuk semua pemain (ubah ke `false` untuk mode normal).
-- Per pemain bisa dikontrol dari server lewat `player:SetAttribute("InfiniteStamina", true)`.
+- Tekan **`RightControl`** atau klik tombol **`Menu`** untuk membuka/menutup window `ScreenGui` bergaya gelap.
+- Tab **Umum**: toggle HUD, toggle efek miring (*lean*), slider sensitivitas belok, dan reset kamera.
+- Tab **Dev / Tes** (divalidasi di server lewat `RaceManager.server.lua`): toggle `Infinite Stamina`, slider kecepatan uji, respawn ke checkpoint terakhir, dan reset balapan.
+
+## Konfigurasi Stamina & Admin
+
+Di `RaceManager.server.lua`:
+- `DEFAULT_INFINITE_STAMINA = true` mengatur stamina default pemain saat masuk (ubah ke `false` untuk mode normal).
+- `ADMIN_USER_IDS` berisi daftar `UserId` yang diizinkan memakai tab **Dev / Tes** di server live. Di dalam **Roblox Studio** (`RunService:IsStudio()`), tab **Dev / Tes** otomatis aktif.
