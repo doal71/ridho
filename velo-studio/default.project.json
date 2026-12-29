@@ -1,0 +1,24 @@
+{
+  "name": "VeloStudio",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "$className": "ServerScriptService",
+      "RaceManager": {
+        "$path": "RaceManager.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "BikeController": {
+          "$path": "BikeController.client.lua"
+        },
+        "SettingsPanel": {
+          "$path": "SettingsPanel.client.lua"
+        }
+      }
+    }
+  }
+}

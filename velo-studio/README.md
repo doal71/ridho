@@ -10,6 +10,21 @@ Script Roblox Studio resmi untuk game balapan sepeda (tanpa `loadstring`, `HttpG
 | `BikeController.client.lua` | `StarterPlayer > StarterPlayerScripts` | `LocalScript` |
 | `SettingsPanel.client.lua` | `StarterPlayer > StarterPlayerScripts` | `LocalScript` |
 
+## Sinkronisasi Otomatis dengan Rojo
+
+Folder ini sudah dilengkapi [`default.project.json`](default.project.json) untuk **Rojo 7**:
+
+1. Jalankan di dalam folder `velo-studio/`:
+   ```bash
+   rojo serve
+   ```
+2. Buka **Roblox Studio** → jalankan plugin **Rojo** → klik **Connect**.
+
+Atau untuk membangun file place langsung (`.rbxlx`):
+```bash
+rojo build -o VeloStudio.rbxlx
+```
+
 ## Setup di `Workspace`
 
 1. Buat model sepeda dengan `VehicleSeat` bernama **`BikeSeat`** (atau beri attribute `IsBicycle = true`). Weld seluruh rangka sepeda ke `BikeSeat` dengan `Anchored = false`.
